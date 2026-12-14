@@ -1,0 +1,579 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0" />
+<title>LOD AI</title>
+<link rel="stylesheet" href="{{ url_for('static', filename='theme.css') }}" />
+</head>
+<body>
+<!-- بوابة اختيار الهوية (ذكر / أنثى) قبل بدء المحادثة -->
+<div id="gateScreen" class="gate-screen">
+  <div class="gate-card">
+    <div class="brand-logo" style="justify-content:center;">
+      <svg class="brand-stars" viewBox="0 0 36 36" fill="none" xmlns="http://www.w3.org/2000/svg">
+        <defs>
+          <linearGradient id="lodGateGrad" x1="0" y1="0" x2="36" y2="36" gradientUnits="userSpaceOnUse">
+            <stop offset="0%" stop-color="#67E8F9"/>
+            <stop offset="55%" stop-color="#A5B4FC"/>
+            <stop offset="100%" stop-color="#D8B4FE"/>
+          </linearGradient>
+        </defs>
+        <path d="M14 5L16.4 12.6L24 15L16.4 17.4L14 25L11.6 17.4L4 15L11.6 12.6L14 5Z" fill="url(#lodGateGrad)"/>
+        <path d="M27 3L28.1 6.4L31.5 7.5L28.1 8.6L27 12L25.9 8.6L22.5 7.5L25.9 6.4L27 3Z" fill="url(#lodGateGrad)"/>
+        <path d="M26 22L27.1 25.4L30.5 26.5L27.1 27.6L26 31L24.9 27.6L21.5 26.5L24.9 25.4L26 22Z" fill="url(#lodGateGrad)"/>
+      </svg>
+      <span class="brand-wordmark">LOD AI</span>
+    </div>
+    <h1 class="gate-title">مرحباً بك في LOD AI</h1>
+    <p class="gate-sub">
+      اختر صيغة الخطاب المناسبة ليُخاطبك النظام بلغة عربية فصحى راقية وملائمة لك من اللحظة الأولى.
+    </p>
+    <div class="gate-choices">
+      <button id="chooseMaleBtn" class="gate-btn" type="button">ذكر</button>
+      <button id="chooseFemaleBtn" class="gate-btn" type="button">أنثى</button>
+    </div>
+  </div>
+</div>
+
+<div class="app">
+  <header>
+    <div class="header-right">
+      <button id="openMenuBtn" class="menu-btn" type="button" title="القائمة">☰</button>
+      <div class="brand-logo">
+        <svg class="brand-stars" viewBox="0 0 36 36" fill="none" xmlns="http://www.w3.org/2000/svg">
+          <defs>
+            <linearGradient id="lodGrad" x1="0" y1="0" x2="36" y2="36" gradientUnits="userSpaceOnUse">
+              <stop offset="0%" stop-color="#67E8F9"/>
+              <stop offset="55%" stop-color="#A5B4FC"/>
+              <stop offset="100%" stop-color="#D8B4FE"/>
+            </linearGradient>
+          </defs>
+          <path d="M14 5L16.4 12.6L24 15L16.4 17.4L14 25L11.6 17.4L4 15L11.6 12.6L14 5Z" fill="url(#lodGrad)"/>
+          <path d="M27 3L28.1 6.4L31.5 7.5L28.1 8.6L27 12L25.9 8.6L22.5 7.5L25.9 6.4L27 3Z" fill="url(#lodGrad)"/>
+          <path d="M26 22L27.1 25.4L30.5 26.5L27.1 27.6L26 31L24.9 27.6L21.5 26.5L24.9 25.4L26 22Z" fill="url(#lodGrad)"/>
+        </svg>
+        <span class="brand-wordmark">LOD AI</span>
+      </div>
+    </div>
+
+    <div class="header-actions">
+      <button id="toneToggleBtn" class="pill-btn active" type="button">فصحى غرائبية</button>
+      <button id="newChatBtn" class="pill-btn" type="button">جديد</button>
+    </div>
+  </header>
+
+  <div id="backdrop" class="backdrop"></div>
+  <aside id="sidebar" class="sidebar">
+    <div class="side-head">
+      <strong>قائمة LOD AI</strong>
+      <button id="closeMenuBtn" class="pill-btn" type="button">إغلاق</button>
+    </div>
+
+    <div class="side-card">
+      <h4>الإعدادات</h4>
+
+      <label class="field-label" for="langSelect">اللغة</label>
+      <select id="langSelect">
+        <option value="ar" selected>العربية (الأساسية)</option>
+      </select>
+
+      <label class="field-label" for="themeSelect">المظهر</label>
+      <select id="themeSelect">
+        <option value="dark" selected>داكن فاخر</option>
+        <option value="light">فاتح هادئ</option>
+      </select>
+
+      <label class="field-label" for="genderSelect">صيغة المخاطَب</label>
+      <select id="genderSelect">
+        <option value="male">ذكر</option>
+        <option value="female">أنثى</option>
+      </select>
+
+      <label class="field-label" for="modeSelect">تحديد النمط (تلقائي أو يدوي)</label>
+      <select id="modeSelect">
+        <option value="auto" selected>تلقائي ذكي (يقرأ المحادثة)</option>
+        <option value="general">عام</option>
+        <option value="teacher">تعليمي</option>
+        <option value="kids">مبسّط للصغار</option>
+        <option value="merchant">أعمال وتجارة</option>
+        <option value="coder">تقني</option>
+      </select>
+    </div>
+
+    <!-- يظهر فقط بعد كتابة الرمز السري داخل المحادثة -->
+    <div id="unlockedCard" class="side-card" style="display:none;">
+      <h4>الخيارات الخاصة المفعّلة</h4>
+      <div id="unlockedActions"></div>
+    </div>
+
+    <div class="side-card">
+      <h4>الملكية والحقوق</h4>
+      <p>
+        جميع الحقوق محفوظة لمنصة <strong>LOD AI</strong> لصالح:<br />
+        <strong>Moath &amp; Hassan</strong>
+      </p>
+    </div>
+  </aside>
+
+  <main id="chatStream" class="chat-stream"></main>
+  <section id="adminPanel" class="admin-panel"></section>
+
+  <div id="previewStrip" class="preview-strip">
+    <img id="previewImg" src="" alt="معاينة" />
+    <span style="flex:1;font-size:13px;">صورة جاهزة للإرسال أو التعديل</span>
+    <button id="clearImgBtn" class="pill-btn" type="button">إزالة</button>
+  </div>
+
+  <div class="composer-wrap">
+    <div class="composer">
+      <input id="fileInput" type="file" accept="image/*" hidden />
+      <button id="uploadBtn" class="icon-btn" type="button" title="رفع صورة">🖼️</button>
+      <button id="camBtn" class="icon-btn" type="button" title="التقاط بالكاميرا">📷</button>
+      <button id="micBtn" class="icon-btn" type="button" title="إدخال صوتي">🎙️</button>
+      <input id="msgInput" type="text" placeholder="اكتب رسالتك هنا..." autocomplete="off" />
+      <button id="sendBtn" class="send-btn" type="button">إرسال</button>
+    </div>
+  </div>
+</div>
+
+<div id="camModal" class="cam-modal">
+  <div class="cam-box">
+    <video id="camVideo" autoplay playsinline></video>
+    <div class="cam-btns">
+      <button id="snapBtn" class="action-btn" type="button">التقاط</button>
+      <button id="closeCamBtn" class="pill-btn" type="button" style="margin-top:8px;">إلغاء</button>
+    </div>
+  </div>
+</div>
+
+<script>
+  const sessionId = localStorage.getItem("lod_sid") || ("sid_" + Math.random().toString(36).slice(2, 10));
+  localStorage.setItem("lod_sid", sessionId);
+
+  // طبقة التكيّف الذكي مع الأجهزة والمنصات (iOS, Android, Desktop)
+  const platformEnv = (() => {
+    const ua = navigator.userAgent || "";
+    const isIOS = /iPad|iPhone|iPod/.test(ua) || (navigator.platform === "MacIntel" && navigator.maxTouchPoints > 1);
+    const isAndroid = /Android/i.test(ua);
+    const isMobile = isIOS || isAndroid || window.innerWidth <= 640;
+    return { isIOS, isAndroid, isMobile };
+  })();
+
+  let userGender = localStorage.getItem("lod_gender") || "";
+  let toneMode = localStorage.getItem("lod_tone") || "strange";
+  let themeMode = localStorage.getItem("lod_theme") || "dark";
+  let accessLevel = "standard";
+  let activeSecretCode = null;
+  let pendingImage = null;
+  let isSending = false;
+  let camStream = null;
+
+  const gateScreen = document.getElementById("gateScreen");
+  const chatStream = document.getElementById("chatStream");
+  const msgInput = document.getElementById("msgInput");
+  const sendBtn = document.getElementById("sendBtn");
+  const toneToggleBtn = document.getElementById("toneToggleBtn");
+  const themeSelect = document.getElementById("themeSelect");
+  const genderSelect = document.getElementById("genderSelect");
+
+  function applyTheme(mode) {
+    themeMode = mode === "light" ? "light" : "dark";
+    localStorage.setItem("lod_theme", themeMode);
+    themeSelect.value = themeMode;
+    document.body.classList.toggle("theme-light", themeMode === "light");
+  }
+
+  function updateToneButton() {
+    if (toneMode === "strange") {
+      toneToggleBtn.textContent = "فصحى غرائبية";
+      toneToggleBtn.classList.add("active");
+    } else {
+      toneToggleBtn.textContent = "أسلوب طبيعي";
+      toneToggleBtn.classList.remove("active");
+    }
+    localStorage.setItem("lod_tone", toneMode);
+  }
+
+  function getGreetingByGender(gender) {
+    if (gender === "female") {
+      return toneMode === "strange"
+        ? "أهلاً بكِ أيتها الزائرة الكريمة في رحاب LOD AI... هنا تتلاقى رصانة الفصحى بجمال الفكرة، فما الباب الذي تودين أن نفتحه اليوم؟"
+        : "أهلاً بكِ في LOD AI، يسعدني مساعدتك بوضوح وفائدة في أي موضوع تريدينه.";
+    }
+    return toneMode === "strange"
+      ? "مرحبًا بك أيها الغريب في رحاب LOD AI... لقد عبرت البوابة للتو، فما السؤال أو الفكرة التي جئت تطرق بها أبواب المعرفة اليوم؟"
+      : "أهلاً بك في LOD AI، يسعدني مساعدتك بوضوح وفائدة في أي موضوع تريدينه.";
+  }
+
+  function escapeHtml(str) {
+    return String(str)
+      .replace(/&/g, "&amp;")
+      .replace(/</g, "&lt;")
+      .replace(/>/g, "&gt;");
+  }
+
+  function formatRichText(raw) {
+    const parts = String(raw).split(/```/);
+    let html = "";
+    parts.forEach((part, idx) => {
+      if (idx % 2 === 1) {
+        const lines = part.split("\n");
+        const lang = lines[0].trim() || "code";
+        const body = lines.slice(1).join("\n");
+        const cid = "code_" + Math.random().toString(36).slice(2, 8);
+        html +=
+          '<div class="code-block">' +
+            '<div class="code-top"><span>' + escapeHtml(lang) + '</span><button type="button" onclick="copyCode(\'' + cid + '\')">نسخ</button></div>' +
+            '<pre id="' + cid + '">' + escapeHtml(body) + "</pre>" +
+          "</div>";
+      } else {
+        let safe = escapeHtml(part);
+        safe = safe.replace(/\*\*(.+?)\*\*/g, "<strong>$1</strong>");
+        safe = safe.replace(/\n/g, "<br>");
+        html += safe;
+      }
+    });
+    return html;
+  }
+
+  window.copyCode = function (id) {
+    const el = document.getElementById(id);
+    if (el) navigator.clipboard.writeText(el.textContent);
+  };
+
+  window.speakText = function (btn) {
+    const bubble = btn.closest(".msg");
+    if (!bubble || !("speechSynthesis" in window)) return;
+    window.speechSynthesis.cancel();
+    const utter = new SpeechSynthesisUtterance(bubble.innerText.replace("LOD AI", "").replace("استماع", ""));
+    utter.lang = "ar-SA";
+    window.speechSynthesis.speak(utter);
+  };
+
+  function appendMessage(role, text, imgSrc, editedImgSrc) {
+    const box = document.createElement("div");
+    box.className = "msg " + role;
+
+    const head = document.createElement("div");
+    head.className = "msg-header";
+    head.innerHTML = role === "user"
+      ? "<span>أنت</span>"
+      : '<span>LOD AI</span><button type="button" class="speak-btn" onclick="speakText(this)">🔊 استماع</button>';
+    box.appendChild(head);
+
+    if (text) {
+      const content = document.createElement("div");
+      content.innerHTML = role === "user" ? escapeHtml(text).replace(/\n/g, "<br>") : formatRichText(text);
+      box.appendChild(content);
+    }
+
+    if (imgSrc) {
+      const img = document.createElement("img");
+      img.src = imgSrc;
+      img.className = "msg-img";
+      box.appendChild(img);
+    }
+
+    if (editedImgSrc) {
+      const eImg = document.createElement("img");
+      eImg.src = editedImgSrc;
+      eImg.className = "msg-img";
+      box.appendChild(eImg);
+
+      const dl = document.createElement("a");
+      dl.href = editedImgSrc;
+      dl.download = "LOD_AI_Edited.png";
+      dl.className = "download-link";
+      dl.textContent = "⬇️ تحميل الصورة المعدّلة";
+      box.appendChild(dl);
+    }
+
+    chatStream.appendChild(box);
+    chatStream.scrollTop = chatStream.scrollHeight;
+  }
+
+  function startConversationWithGender(gender) {
+    userGender = gender === "female" ? "female" : "male";
+    localStorage.setItem("lod_gender", userGender);
+    genderSelect.value = userGender;
+    gateScreen.classList.add("hidden");
+    chatStream.innerHTML = "";
+    appendMessage("bot", getGreetingByGender(userGender));
+    sendPing(0);
+  }
+
+  function revealSecretRole(role, code) {
+    accessLevel = role;
+    activeSecretCode = code;
+    const card = document.getElementById("unlockedCard");
+    const box = document.getElementById("unlockedActions");
+    card.style.display = "block";
+
+    if (role === "admin") {
+      box.innerHTML = '<button id="openAdminBtn" class="action-btn" type="button">فتح لوحة الإدارة (72 ساعة)</button>';
+      document.getElementById("openAdminBtn").addEventListener("click", () => {
+        closeMenu();
+        loadAdminPanel();
+      });
+    } else if (role === "cyber") {
+      box.innerHTML = '<button id="openCyberBtn" class="action-btn" type="button">فتح وحدة الأمن السيبراني</button>';
+      document.getElementById("openCyberBtn").addEventListener("click", () => {
+        closeMenu();
+        openCyberPanel();
+      });
+    }
+  }
+
+  async function loadAdminPanel() {
+    const panel = document.getElementById("adminPanel");
+    panel.classList.add("open");
+    const res = await fetch("/api/admin/data", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ code: activeSecretCode, session_id: sessionId })
+    });
+    const data = await res.json();
+    if (!res.ok || !data.ok) {
+      panel.innerHTML = "<div>تعذر تحميل لوحة الإدارة.</div>";
+      return;
+    }
+
+    const purgeMsg = data.purged_expired
+      ? '<p style="color:#eab308;font-size:12.5px;">تم حذف سجلات الأدمن السابقة تلقائياً لمرور 72 ساعة دون فتح اللوحة.</p>'
+      : '<p style="font-size:12px;opacity:0.8;">تُحذف بيانات الأدمن تلقائياً بعد 72 ساعة من عدم فتح اللوحة.</p>';
+
+    const rows = (data.sessions || []).map((s) =>
+      "<tr><td>" + escapeHtml(s.session_id || "") + "</td>" +
+      "<td>" + escapeHtml(s.device || "") + "</td>" +
+      "<td>" + escapeHtml(s.opened_at || "") + "</td>" +
+      "<td>" + escapeHtml(s.topic || "") + "</td></tr>"
+    ).join("");
+
+    panel.innerHTML =
+      '<div style="display:flex;justify-content:space-between;align-items:center;"><strong>لوحة الإدارة — Moath &amp; Hassan</strong><button class="pill-btn" type="button" onclick="document.getElementById(\'adminPanel\').classList.remove(\'open\')">إغلاق</button></div>' +
+      purgeMsg +
+      "<table><thead><tr><th>الجلسة</th><th>الجهاز</th><th>وقت الفتح</th><th>موضوع المحادثة</th></tr></thead><tbody>" +
+      (rows || '<tr><td colspan="4">لا توجد سجلات أدمن نشطة حالياً.</td></tr>') +
+      "</tbody></table>";
+  }
+
+  function openCyberPanel() {
+    const panel = document.getElementById("adminPanel");
+    panel.classList.add("open");
+    panel.innerHTML =
+      '<div style="display:flex;justify-content:space-between;align-items:center;"><strong>وحدة الأمن السيبراني — LOD AI</strong><button class="pill-btn" type="button" onclick="document.getElementById(\'adminPanel\').classList.remove(\'open\')">إغلاق</button></div>' +
+      '<p style="font-size:13px;">البيئة المكتشفة: ' + (platformEnv.isIOS ? "iOS" : platformEnv.isAndroid ? "Android" : "Desktop") + "</p>" +
+      '<button class="action-btn" type="button" onclick="runAudit()">فحص حالة المنصة</button>' +
+      '<pre id="auditOut" style="direction:ltr;text-align:left;padding:8px;border-radius:8px;margin-top:8px;"></pre>';
+  }
+
+  window.runAudit = async function () {
+    const res = await fetch("/api/audit");
+    const data = await res.json();
+    document.getElementById("auditOut").textContent = JSON.stringify(data, null, 2);
+  };
+
+  async function sendPing(extraSec) {
+    try {
+      await fetch("/api/session/ping", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          session_id: sessionId,
+          device: navigator.userAgent,
+          access_level: accessLevel,
+          extra_seconds: extraSec || 0,
+          gender: userGender || "male"
+        })
+      });
+    } catch (_) {}
+  }
+
+  function setPendingImage(dataUrl) {
+    pendingImage = dataUrl;
+    const strip = document.getElementById("previewStrip");
+    const img = document.getElementById("previewImg");
+    if (dataUrl) {
+      img.src = dataUrl;
+      strip.classList.add("active");
+    } else {
+      img.src = "";
+      strip.classList.remove("active");
+    }
+  }
+
+  async function sendMessage() {
+    if (isSending) return;
+    const prompt = msgInput.value.trim();
+    if (!prompt && !pendingImage) {
+      msgInput.focus();
+      return;
+    }
+
+    const imgToSend = pendingImage;
+    isSending = true;
+    sendBtn.disabled = true;
+    msgInput.value = "";
+    setPendingImage(null);
+
+    appendMessage("user", prompt || "تحليل صورة", imgToSend, null);
+
+    try {
+      const res = await fetch("/api/chat", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          prompt: prompt,
+          tone: toneMode,
+          mode: document.getElementById("modeSelect").value,
+          gender: userGender || "male",
+          image: imgToSend,
+          session_id: sessionId,
+          access_level: accessLevel
+        })
+      });
+
+      const data = await res.json();
+      if (!res.ok || !data.ok) {
+        appendMessage("err", data.error || "تعذر إتمام الطلب.");
+      } else {
+        if (data.tone) {
+          toneMode = data.tone;
+          updateToneButton();
+        }
+        if (data.unlocked_role) {
+          revealSecretRole(data.unlocked_role, prompt);
+        }
+        appendMessage("bot", data.reply, null, data.edited_image || null);
+      }
+    } catch (err) {
+      appendMessage("err", "تعذر الاتصال: " + err.message);
+    } finally {
+      isSending = false;
+      sendBtn.disabled = false;
+      if (!platformEnv.isMobile) msgInput.focus();
+    }
+  }
+
+  const sidebar = document.getElementById("sidebar");
+  const backdrop = document.getElementById("backdrop");
+  function openMenu() {
+    sidebar.classList.add("open");
+    backdrop.classList.add("open");
+  }
+  function closeMenu() {
+    sidebar.classList.remove("open");
+    backdrop.classList.remove("open");
+  }
+
+  document.getElementById("openMenuBtn").addEventListener("click", openMenu);
+  document.getElementById("closeMenuBtn").addEventListener("click", closeMenu);
+  backdrop.addEventListener("click", closeMenu);
+
+  document.getElementById("chooseMaleBtn").addEventListener("click", () => startConversationWithGender("male"));
+  document.getElementById("chooseFemaleBtn").addEventListener("click", () => startConversationWithGender("female"));
+
+  themeSelect.addEventListener("change", (e) => applyTheme(e.target.value));
+  genderSelect.addEventListener("change", (e) => {
+    userGender = e.target.value;
+    localStorage.setItem("lod_gender", userGender);
+    sendPing(0);
+  });
+
+  toneToggleBtn.addEventListener("click", () => {
+    toneMode = toneMode === "strange" ? "normal" : "strange";
+    updateToneButton();
+  });
+
+  document.getElementById("newChatBtn").addEventListener("click", () => {
+    setPendingImage(null);
+    chatStream.innerHTML = "";
+    appendMessage("bot", getGreetingByGender(userGender || "male"));
+  });
+
+  const fileInput = document.getElementById("fileInput");
+  document.getElementById("uploadBtn").addEventListener("click", () => fileInput.click());
+  fileInput.addEventListener("change", (e) => {
+    const file = e.target.files?.[0];
+    if (!file) return;
+    const reader = new FileReader();
+    reader.onload = () => setPendingImage(reader.result);
+    reader.readAsDataURL(file);
+    fileInput.value = "";
+  });
+
+  document.getElementById("clearImgBtn").addEventListener("click", () => setPendingImage(null));
+
+  const camModal = document.getElementById("camModal");
+  const camVideo = document.getElementById("camVideo");
+  function stopCamera() {
+    if (camStream) {
+      camStream.getTracks().forEach((t) => t.stop());
+      camStream = null;
+    }
+    camModal.classList.remove("open");
+  }
+
+  document.getElementById("camBtn").addEventListener("click", async () => {
+    if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
+      fileInput.click();
+      return;
+    }
+    try {
+      camStream = await navigator.mediaDevices.getUserMedia({
+        video: { facingMode: platformEnv.isIOS ? { ideal: "environment" } : "environment" }
+      });
+      camVideo.srcObject = camStream;
+      camModal.classList.add("open");
+    } catch (_) {
+      fileInput.click();
+    }
+  });
+
+  document.getElementById("snapBtn").addEventListener("click", () => {
+    const canvas = document.createElement("canvas");
+    canvas.width = camVideo.videoWidth || 640;
+    canvas.height = camVideo.videoHeight || 480;
+    canvas.getContext("2d").drawImage(camVideo, 0, 0, canvas.width, canvas.height);
+    setPendingImage(canvas.toDataURL("image/png"));
+    stopCamera();
+  });
+
+  document.getElementById("closeCamBtn").addEventListener("click", stopCamera);
+
+  document.getElementById("micBtn").addEventListener("click", () => {
+    const SpeechRec = window.SpeechRecognition || window.webkitSpeechRecognition;
+    if (!SpeechRec) {
+      appendMessage("err", "الإدخال الصوتي المباشر غير مدعوم في هذا المتصفح، يمكنك الكتابة أو استخدام إملاء لوحة المفاتيح.");
+      return;
+    }
+    const rec = new SpeechRec();
+    rec.lang = "ar-SA";
+    rec.onresult = (ev) => {
+      const spoken = ev.results?.[0]?.[0]?.transcript || "";
+      if (spoken) msgInput.value = (msgInput.value + " " + spoken).trim();
+    };
+    rec.start();
+  });
+
+  sendBtn.addEventListener("click", sendMessage);
+  msgInput.addEventListener("keydown", (e) => {
+    if (e.key === "Enter") {
+      e.preventDefault();
+      sendMessage();
+    }
+  });
+
+  applyTheme(themeMode);
+  updateToneButton();
+  if (userGender === "male" || userGender === "female") {
+    gateScreen.classList.add("hidden");
+    genderSelect.value = userGender;
+    appendMessage("bot", getGreetingByGender(userGender));
+    sendPing(0);
+  }
+  setInterval(() => sendPing(10), 10000);
+</script>
+</body>
+</html>
