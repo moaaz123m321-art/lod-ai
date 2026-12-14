@@ -109,47 +109,4 @@ def generate_lod_reply(
     tone: str = "strange",
     mode: str = "auto",
     gender: str = "male",
-    image_b64: str | None = None,
-) -> tuple[str, str, str]:
-    """
-    يرجع: (النص_النهائي, النبرة_المعتمدة, النمط_المحدد)
-    """
-    final_tone = resolve_tone(prompt, tone)
-    final_mode = detect_conversation_mode(prompt, mode)
-    api_key = get_clean_api_key()
-
-    if not api_key:
-        raise RuntimeError(
-            "تعذر العثور على مفتاح التشغيل في متغيرات البيئة (GEMINI_API_KEY)."
-        )
-
-    pil_img = decode_pil_image(image_b64)
-    effective_mode = "vision" if pil_img is not None and final_mode == "chat" else final_mode
-    sys_prompt = build_system_prompt(final_tone, effective_mode, gender)
-
-    user_content = (
-        prompt.strip()
-        if prompt and prompt.strip()
-        else "حلل هذه الصورة واشرح ما فيها بوضوح وفائدة."
-    )
-    full_prompt = f"{sys_prompt}\n\nالرسالة:\n{user_content}"
-
-    models = ["gemini-2.5-flash", "gemini-2.5-flash-lite"]
-    last_err = None
-
-    client = genai.Client(api_key=api_key)
-
-    for m_name in models:
-        try:
-            contents = [full_prompt, pil_img] if pil_img is not None else full_prompt
-            resp = client.models.generate_content(
-                model=m_name,
-                contents=contents,
-            )
-            text = (getattr(resp, "text", None) or "").strip()
-            if text:
-                return text, final_tone, effective_mode
-        except Exception as exc:
-            last_err = exc
-
-    raise RuntimeError(f"تعذر إتمام الرد من المحرك: {last_err}")
+    image_b64
